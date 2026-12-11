@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<metadata>
+  <!--
+    RootBeer's public API is plain Java (no generics, no Kotlin, no listeners),
+    so the binding generator handles it without fixes. The generated C# API is:
+
+      namespace Com.Scottyab.Rootbeer
+        class RootBeer(Context context)
+          bool IsRooted { get; }                     // isRooted()
+          bool IsRootedWithBusyBoxCheck { get; }     // isRootedWithBusyBoxCheck()
+          bool DetectRootManagementApps()        + overload taking string[] of extra package names
+          bool DetectPotentiallyDangerousApps()  + overload taking string[]
+          bool DetectRootCloakingApps()          + overload taking string[]
+          bool DetectTestKeys()
+          bool CheckForSuBinary() / CheckForMagiskBinary() / CheckForBusyBoxBinary()
+          bool CheckForBinary(string filename)
+          bool CheckForDangerousProps()
+          bool CheckForRWPaths()
+          bool CheckSuExists()
+          bool CheckForRootNative()
+          bool CanLoadNativeLibrary()
+          bool CheckForNativeLibraryReadAccess()
+          void SetLogging(bool logging)
+        class RootBeerNative
+      namespace Com.Scottyab.Rootbeer.Util
+        class QLog
+
+    Examples of transforms, should you want them:
+
+    Rename the C# namespace (don't end it in "RootBeer": it would clash with the RootBeer class;
+    and change the namespace in Additions/*.cs to match):
+      <attr path="/api/package[@name='com.scottyab.rootbeer']" name="managedName">MyCompany.Security</attr>
+
+    Hide the logging helper class:
+      <remove-node path="/api/package[@name='com.scottyab.rootbeer.util']/class[@name='QLog']" />
+  -->
+</metadata>

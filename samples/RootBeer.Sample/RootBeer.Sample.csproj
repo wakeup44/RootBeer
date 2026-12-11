@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0-android</TargetFramework>
+    <SupportedOSPlatformVersion>24</SupportedOSPlatformVersion>
+    <OutputType>Exe</OutputType>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>RootBeerSample</RootNamespace>
+
+    <ApplicationId>com.example.rootbeersample</ApplicationId>
+    <ApplicationVersion>1</ApplicationVersion>
+    <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Using the NuGet package instead? Replace with:
+         <PackageReference Include="RootBeer.Binding" Version="0.1.2" /> -->
+    <ProjectReference Include="..\..\src\RootBeer.Binding\RootBeer.Binding.csproj" />
+  </ItemGroup>
+
+</Project>

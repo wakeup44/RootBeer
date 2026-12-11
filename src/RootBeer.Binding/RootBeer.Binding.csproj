@@ -1,0 +1,76 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    .NET for Android binding library for RootBeer (https://github.com/scottyab/rootbeer).
+
+    The Java library is downloaded from Maven Central at build time
+    (com.scottyab:rootbeer-lib) and C# wrappers are generated for its public API.
+    The AAR's native library (libtoolChecker.so, all four ABIs) flows through
+    to consuming apps automatically.
+  -->
+
+  <PropertyGroup>
+    <TargetFramework>net10.0-android</TargetFramework>
+    <!-- Matches rootbeer-lib's own minSdk. -->
+    <SupportedOSPlatformVersion>21</SupportedOSPlatformVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsTrimmable>true</IsTrimmable>
+
+    <AssemblyName>RootBeer.Binding</AssemblyName>
+    <RootNamespace>Com.Scottyab.Rootbeer</RootNamespace>
+
+    <!-- Keep in step with the rootbeer-lib version below. -->
+    <RootBeerVersion>0.1.2</RootBeerVersion>
+
+    <!-- XML docs for the hand-written helpers in Additions/. Generated wrappers have no Javadoc, so silence CS1591. -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+  </PropertyGroup>
+
+  <!--
+    NuGet packaging is defined in RootBeer.Binding.nuspec (package id, metadata, file list).
+    `dotnet pack` uses it automatically; the target at the bottom of this file supplies its $tokens$.
+  -->
+  <PropertyGroup>
+    <Version>$(RootBeerVersion)</Version>
+    <NuspecFile>RootBeer.Binding.nuspec</NuspecFile>
+    <NuspecBasePath>$(MSBuildProjectDirectory)</NuspecBasePath>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!--
+      Downloads and binds the AAR (needs .NET 9 SDK or later).
+      rootbeer-lib has no runtime Java dependencies, so nothing else is required.
+
+      Offline / air-gapped build instead: drop rootbeer-lib-0.1.2.aar into this folder,
+      delete the line below, and add:
+        <AndroidLibrary Include="rootbeer-lib-0.1.2.aar" />
+    -->
+    <AndroidMavenLibrary Include="com.scottyab:rootbeer-lib" Version="$(RootBeerVersion)" />
+  </ItemGroup>
+
+  <!--
+    Supplies the nuspec's $tokens$. This runs at pack time because OutDir and TargetPlatformVersion
+    are only known once the SDK targets have been evaluated.
+  -->
+  <Target Name="SetRootBeerNuspecProperties" BeforeTargets="GenerateNuspec">
+    <PropertyGroup>
+      <!-- e.g. net10.0-android36.0, the lib/ folder name NuGet expects -->
+      <RootBeerPackageTfm Condition="'$(RootBeerPackageTfm)' == ''">net$(TargetFrameworkVersion.TrimStart('vV'))-android$(TargetPlatformVersion)</RootBeerPackageTfm>
+      <_RootBeerOutDir>$([MSBuild]::NormalizeDirectory('$(MSBuildProjectDirectory)', '$(OutDir)'))</_RootBeerOutDir>
+      <NuspecProperties>version=$(PackageVersion);rootbeerversion=$(RootBeerVersion);configuration=$(Configuration);tfm=$(RootBeerPackageTfm);outdir=$(_RootBeerOutDir)</NuspecProperties>
+    </PropertyGroup>
+
+    <!-- Fail loudly rather than ship a package without the Java library. -->
+    <ItemGroup>
+      <_RootBeerAllAars Include="$(_RootBeerOutDir)*.aar" />
+      <_RootBeerLibAars Include="$(_RootBeerOutDir)rootbeer-lib*.aar" />
+    </ItemGroup>
+    <Error Condition="!Exists('$(_RootBeerOutDir)$(AssemblyName).dll')"
+           Text="$(AssemblyName).dll not found in $(_RootBeerOutDir). Build the project before packing (or drop --no-build)." />
+    <Error Condition="'@(_RootBeerLibAars->Count())' != '1'"
+           Text="Expected exactly one rootbeer-lib*.aar in $(_RootBeerOutDir) to pack next to the dll, but found these .aar files: '@(_RootBeerAllAars->'%(Filename)%(Extension)')'. Run 'dotnet clean' (needed after changing RootBeerVersion), rebuild, then pack again." />
+  </Target>
+
+</Project>
