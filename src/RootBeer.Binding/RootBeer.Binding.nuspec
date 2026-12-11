@@ -14,11 +14,10 @@
 -->
 <package xmlns="http://schemas.microsoft.com/packaging/2013/05/nuspec.xsd">
   <metadata>
-    <!-- Change id and authors before publishing your own build to a public feed. -->
-    <id>RootBeer.Binding</id>
+    <id>1.0</id>
     <version>$version$</version>
     <title>RootBeer for .NET Android</title>
-    <authors>RootBeer.Binding contributors</authors>
+    <authors>wakeup44</authors>
     <description>Unofficial .NET for Android binding of RootBeer $rootbeerversion$, the Android root-detection library by Scott Alexander-Bown and Mat Rollings. Works in .NET Android and .NET MAUI (Android) apps. Includes async helpers (RootBeerChecker.IsRootedAsync / RunAllChecksAsync) and a per-check RootCheckReport.</description>
     <releaseNotes>Binds rootbeer-lib $rootbeerversion$. Upstream changes in 0.1.2: /system_ext/bin added to the su binary search; native library built for 16 KB page sizes on all ABIs.</releaseNotes>
     <copyright>RootBeer: Copyright (C) 2015 Scott Alexander-Bown, Mat Rollings</copyright>
